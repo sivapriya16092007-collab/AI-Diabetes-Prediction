@@ -2,25 +2,34 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import matplotlib.pyplot as plt
+
+# ---------------- PAGE SETTINGS ----------------
 
 st.set_page_config(
-    page_title="AI Diabetes Prediction",
+    page_title="DiabetesCare AI",
     page_icon="🩺",
     layout="wide"
 )
 
-# Load trained model
+# ---------------- LOAD MODEL ----------------
+
 @st.cache_resource
 def load_model():
     return joblib.load("diabetes_risk_pipeline.joblib")
 
 model = load_model()
 
-# Language translations
+# ---------------- LANGUAGE SETTINGS ----------------
+
 translations = {
     "English": {
-        "title": "AI Diabetes Risk Prediction",
-        "subtitle": "Machine Learning Based Educational Application",
+        "title": "DiabetesCare AI",
+        "subtitle": "AI-Powered Diabetes Risk Awareness Platform",
+        "home": "Dashboard",
+        "assessment": "Risk Assessment",
+        "education": "Diabetes Awareness",
+        "language": "Choose Language",
         "details": "Enter Your Details",
         "preg": "Pregnancies",
         "glucose": "Glucose",
@@ -30,39 +39,43 @@ translations = {
         "bmi": "BMI",
         "dpf": "Diabetes Pedigree Function",
         "age": "Age",
-        "predict": "Predict",
-        "result": "Prediction Result",
-        "positive": "Model predicts: Positive Class (Class 1)",
-        "negative": "Model predicts: Negative Class (Class 0)",
-        "probability": "Estimated positive-class probability",
-        "disclaimer": "This is an educational model output, not a medical diagnosis.",
-        "warning": "Do not use this application for medical decisions.",
-        "privacy": "This application does not include a database or a feature to save your entered health details."
+        "predict": "Analyze My Details",
+        "result": "AI Assessment Result",
+        "positive": "Model Positive Class",
+        "negative": "Model Negative Class",
+        "probability": "Estimated Positive-Class Probability",
+        "disclaimer": "This educational tool is not a medical diagnosis."
     },
-    "தமிழ்": {
-        "title": "AI நீரிழிவு ஆபத்து கணிப்பு",
-        "subtitle": "இயந்திரக் கற்றல் அடிப்படையிலான கல்விச் செயலி",
+    "Tamil": {
+        "title": "DiabetesCare AI",
+        "subtitle": "செயற்கை நுண்ணறிவு நீரிழிவு விழிப்புணர்வு தளம்",
+        "home": "முகப்பு",
+        "assessment": "மதிப்பீடு",
+        "education": "நீரிழிவு விழிப்புணர்வு",
+        "language": "மொழியை தேர்ந்தெடுக்கவும்",
         "details": "உங்கள் விவரங்களை உள்ளிடவும்",
         "preg": "கர்ப்ப எண்ணிக்கை",
-        "glucose": "குளுக்கோஸ் அளவு",
+        "glucose": "குளுக்கோஸ்",
         "bp": "இரத்த அழுத்தம்",
         "skin": "தோல் தடிமன்",
         "insulin": "இன்சுலின்",
         "bmi": "BMI",
-        "dpf": "நீரிழிவு குடும்ப வரலாற்றுக் காரணி",
+        "dpf": "குடும்ப வரலாறு குறியீடு",
         "age": "வயது",
-        "predict": "கணிக்கவும்",
-        "result": "கணிப்பு முடிவு",
-        "positive": "மாதிரி கணிப்பு: நேர்மறை வகுப்பு (Class 1)",
-        "negative": "மாதிரி கணிப்பு: எதிர்மறை வகுப்பு (Class 0)",
+        "predict": "விவரங்களை பகுப்பாய்வு செய்",
+        "result": "AI மதிப்பீட்டு முடிவு",
+        "positive": "மாதிரியின் நேர்மறை வகுப்பு",
+        "negative": "மாதிரியின் எதிர்மறை வகுப்பு",
         "probability": "நேர்மறை வகுப்பிற்கான மதிப்பிடப்பட்ட நிகழ்தகவு",
-        "disclaimer": "இது கல்வி நோக்கத்திற்கான மாதிரி முடிவு மட்டுமே; மருத்துவ நோயறிதல் அல்ல.",
-        "warning": "மருத்துவ முடிவுகளுக்கு இந்தச் செயலியைப் பயன்படுத்த வேண்டாம்.",
-        "privacy": "இந்தச் செயலியில் உங்கள் உடல்நல விவரங்களைச் சேமிக்கும் தரவுத்தளம் இல்லை."
+        "disclaimer": "இது கல்வி நோக்கத்திற்கான கருவி மட்டுமே; மருத்துவ நோயறிதல் அல்ல."
     },
-    "हिन्दी": {
-        "title": "AI मधुमेह जोखिम पूर्वानुमान",
-        "subtitle": "मशीन लर्निंग आधारित शैक्षिक एप्लिकेशन",
+    "Hindi": {
+        "title": "DiabetesCare AI",
+        "subtitle": "AI आधारित मधुमेह जागरूकता मंच",
+        "home": "डैशबोर्ड",
+        "assessment": "जोखिम मूल्यांकन",
+        "education": "मधुमेह जागरूकता",
+        "language": "भाषा चुनें",
         "details": "अपना विवरण दर्ज करें",
         "preg": "गर्भधारण की संख्या",
         "glucose": "ग्लूकोज",
@@ -70,112 +83,268 @@ translations = {
         "skin": "त्वचा की मोटाई",
         "insulin": "इंसुलिन",
         "bmi": "BMI",
-        "dpf": "मधुमेह पारिवारिक कारक",
+        "dpf": "डायबिटीज पेडिग्री फंक्शन",
         "age": "आयु",
-        "predict": "पूर्वानुमान करें",
-        "result": "पूर्वानुमान परिणाम",
-        "positive": "मॉडल का अनुमान: सकारात्मक वर्ग (Class 1)",
-        "negative": "मॉडल का अनुमान: नकारात्मक वर्ग (Class 0)",
-        "probability": "सकारात्मक वर्ग की अनुमानित संभावना",
-        "disclaimer": "यह केवल शैक्षिक मॉडल परिणाम है, चिकित्सा निदान नहीं।",
-        "warning": "चिकित्सा संबंधी निर्णयों के लिए इस एप्लिकेशन का उपयोग न करें।",
-        "privacy": "इस एप्लिकेशन में आपके स्वास्थ्य विवरण सहेजने के लिए डेटाबेस नहीं है।"
+        "predict": "विश्लेषण करें",
+        "result": "AI मूल्यांकन परिणाम",
+        "positive": "मॉडल सकारात्मक वर्ग",
+        "negative": "मॉडल नकारात्मक वर्ग",
+        "probability": "अनुमानित सकारात्मक वर्ग संभावना",
+        "disclaimer": "यह केवल शैक्षिक उपकरण है, चिकित्सा निदान नहीं।"
     }
 }
 
-# Language selection
-language = st.selectbox(
-    "🌐 Select Language / மொழியைத் தேர்ந்தெடுக்கவும்",
-    ["English", "தமிழ்", "हिन्दी"]
+# ---------------- SIDEBAR ----------------
+
+st.sidebar.title("🩺 DiabetesCare AI")
+
+language = st.sidebar.selectbox(
+    "Language / மொழி / भाषा",
+    ["English", "Tamil", "Hindi"]
 )
 
 t = translations[language]
 
-# Header
-st.title("🩺 " + t["title"])
-st.write(t["subtitle"])
+page = st.sidebar.radio(
+    "Navigation",
+    [t["home"], t["assessment"], t["education"]]
+)
+
+font_size = st.sidebar.select_slider(
+    "Text Size",
+    options=["Small", "Medium", "Large"],
+    value="Medium"
+)
+
+font_sizes = {"Small": "14px", "Medium": "17px", "Large": "20px"}
+
+st.markdown(
+    f"""
+    <style>
+    html, body, [class*="css"] {{
+        font-size: {font_sizes[font_size]};
+    }}
+    .main-title {{
+        font-size: 38px;
+        font-weight: 800;
+        color: #176B87;
+    }}
+    .subtitle {{
+        color: #64748b;
+        font-size: 17px;
+    }}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+# ---------------- HEADER ----------------
+
+st.markdown(
+    f'<div class="main-title">{t["title"]}</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    f'<div class="subtitle">{t["subtitle"]}</div>',
+    unsafe_allow_html=True
+)
+
 st.divider()
 
-st.subheader(t["details"])
+# ---------------- DASHBOARD ----------------
 
-# Input form
-with st.form("diabetes_form"):
+if page == t["home"]:
 
-    col1, col2 = st.columns(2)
+    st.subheader(t["home"])
+
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-        pregnancies = st.number_input(t["preg"], 0, 20, 0)
-        glucose = st.number_input(t["glucose"], 0, 300, 100)
-        bp = st.number_input(t["bp"], 0, 200, 70)
-        skin = st.number_input(t["skin"], 0, 100, 20)
+        st.metric("Platform", "AI Powered")
 
     with col2:
-        insulin = st.number_input(t["insulin"], 0, 1000, 80)
-        bmi = st.number_input(t["bmi"], 0.0, 70.0, 25.0)
-        dpf = st.number_input(t["dpf"], 0.0, 3.0, 0.5)
-        age = st.number_input(t["age"], 1, 120, 30)
+        st.metric("Languages", "3")
 
-    submitted = st.form_submit_button(
-        "🔍 " + t["predict"],
-        use_container_width=True
+    with col3:
+        st.metric("Mode", "Educational")
+
+    st.info(
+        "Welcome! This platform helps users understand "
+        "an educational machine-learning model and learn "
+        "about diabetes awareness."
     )
 
-# Prediction
-if submitted:
+    st.subheader("Platform Features")
 
-    data = pd.DataFrame([{
-        "Pregnancies": pregnancies,
-        "Glucose": glucose,
-        "BloodPressure": bp,
-        "SkinThickness": skin,
-        "Insulin": insulin,
-        "BMI": bmi,
-        "DiabetesPedigreeFunction": dpf,
-        "Age": age
-    }])
+    c1, c2 = st.columns(2)
 
-    try:
-        prediction = model.predict(data)[0]
-        probabilities = model.predict_proba(data)[0]
+    with c1:
+        st.markdown("### 🧠 AI Assessment")
+        st.write("Explore an educational model estimate.")
 
-        classes = list(model.classes_)
+        st.markdown("### 🌐 Multiple Languages")
+        st.write("Switch between English, Tamil and Hindi.")
 
-        positive_index = next(
-            (i for i, c in enumerate(classes) if str(c) == "1"),
-            None
+    with c2:
+        st.markdown("### 📊 Visual Insights")
+        st.write("View entered values in a simple chart.")
+
+        st.markdown("### ♿ Accessibility")
+        st.write("Adjust the text size.")
+
+# ---------------- RISK ASSESSMENT ----------------
+
+elif page == t["assessment"]:
+
+    st.subheader(t["details"])
+
+    st.write(
+        "Enter sample or authorized data for educational exploration."
+    )
+
+    with st.form("assessment_form"):
+
+        c1, c2 = st.columns(2)
+
+        with c1:
+            pregnancies = st.number_input(
+                t["preg"], 0, 20, 0
+            )
+            glucose = st.number_input(
+                t["glucose"], 0, 300, 100
+            )
+            bp = st.number_input(
+                t["bp"], 0, 200, 70
+            )
+            skin = st.number_input(
+                t["skin"], 0, 100, 20
+            )
+
+        with c2:
+            insulin = st.number_input(
+                t["insulin"], 0, 1000, 80
+            )
+            bmi = st.number_input(
+                t["bmi"], 0.0, 70.0, 25.0
+            )
+            dpf = st.number_input(
+                t["dpf"], 0.0, 3.0, 0.5
+            )
+            age = st.number_input(
+                t["age"], 1, 120, 30
+            )
+
+        submitted = st.form_submit_button(
+            t["predict"],
+            use_container_width=True
         )
 
-        if positive_index is None and len(classes) == 2:
-            positive_index = 1
+    if submitted:
 
-        if positive_index is None:
-            st.error("Unable to identify the positive model class.")
-        else:
-            probability = probabilities[positive_index] * 100
+        data = pd.DataFrame([{
+            "Pregnancies": pregnancies,
+            "Glucose": glucose,
+            "BloodPressure": bp,
+            "SkinThickness": skin,
+            "Insulin": insulin,
+            "BMI": bmi,
+            "DiabetesPedigreeFunction": dpf,
+            "Age": age
+        }])
+
+        try:
+            prediction = model.predict(data)[0]
+            probabilities = model.predict_proba(data)[0]
+
+            classes = list(model.classes_)
+            positive_index = next(
+                (i for i, c in enumerate(classes) if str(c) == "1"),
+                1 if len(classes) > 1 else 0
+            )
+
+            probability = float(probabilities[positive_index])
 
             st.divider()
-            st.subheader("📊 " + t["result"])
+            st.subheader(t["result"])
 
             if str(prediction) == "1":
-                st.error("⚠️ " + t["positive"])
-            elif str(prediction) == "0":
-                st.success("✓ " + t["negative"])
+                st.warning(t["positive"])
             else:
-                st.info("Model predicted class: " + str(prediction))
+                st.success(t["negative"])
 
             st.metric(
                 t["probability"],
-                f"{probability:.2f}%"
+                f"{probability * 100:.2f}%"
             )
 
-            st.progress(float(probability / 100))
+            st.progress(probability)
 
-            st.info("ℹ️ " + t["disclaimer"])
+            st.caption(
+                "This percentage is the model's estimated probability "
+                "for its positive class, not a confirmed medical risk."
+            )
 
-    except Exception as e:
-        st.error("Prediction error: " + str(e))
+            st.subheader("Input Data Visualization")
+
+            chart_data = pd.DataFrame({
+                "Parameter": [
+                    "Glucose", "Blood Pressure",
+                    "Skin Thickness", "Insulin", "BMI", "Age"
+                ],
+                "Value": [
+                    glucose, bp, skin, insulin, bmi, age
+                ]
+            })
+
+            st.bar_chart(
+                chart_data.set_index("Parameter")
+            )
+
+            st.info(t["disclaimer"])
+
+        except Exception as e:
+            st.error("Prediction could not be completed.")
+            st.caption(str(e))
+
+# ---------------- EDUCATION ----------------
+
+elif page == t["education"]:
+
+    st.subheader(t["education"])
+
+    st.markdown("### What is Diabetes?")
+    st.write(
+        "Diabetes is a long-term health condition that affects "
+        "how the body regulates blood glucose."
+    )
+
+    st.markdown("### Common Topics to Understand")
+
+    with st.expander("What is blood glucose?"):
+        st.write(
+            "Blood glucose is the amount of sugar present in the blood."
+        )
+
+    with st.expander("Why is regular health awareness important?"):
+        st.write(
+            "Understanding health information and consulting "
+            "qualified healthcare professionals can support "
+            "informed health decisions."
+        )
+
+    with st.expander("Can an AI model diagnose diabetes?"):
+        st.write(
+            "No. This project is an educational machine-learning "
+            "demonstration. Diagnosis requires qualified medical "
+            "assessment and appropriate tests."
+        )
+
+# ---------------- FOOTER ----------------
 
 st.divider()
 
-st.warning("⚕️ " + t["warning"])
-st.caption("🔒 " + t["privacy"])
+st.caption(
+    "DiabetesCare AI | Educational Machine Learning Project | "
+    "Not a substitute for professional medical advice."
+)
